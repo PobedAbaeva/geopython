@@ -417,6 +417,21 @@ class Triangle(Polygon):
         return f"Triangle({self.points})"
 
 
+def create_triangle_by_sides(a: float, b: float, c: float) -> Triangle:
+    if a + b <= c or a + c <= b or b + c <= a:
+        raise ValueError(f"Треугольника со сторонами {a}, {b}, {c} не существует")
+
+    A = Point(0.0, 0.0)
+    B = Point(c, 0.0)
+    c_x = (b ** 2 + c ** 2 - a ** 2) / (2.0 * c)
+    square_c_y = b ** 2 - c_x ** 2
+    if square_c_y < 0:
+        square_c_y = 0.0
+    c_y = math.sqrt(square_c_y)
+    C = Point(c_x, c_y)
+    return Triangle([A, B, C])
+
+
 def main():
     pass
 
