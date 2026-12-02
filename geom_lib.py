@@ -149,6 +149,14 @@ class Segment:
         return f"Segment({self.point1}, {self.point2})"
 
 
+def divide_segment(segment: Segment, ratio: float) -> Point:
+    point1 = segment.get_points()[0]
+    point2 = segment.get_points()[1]
+    x = point1.x + (point2.x - point1.x) * ratio
+    y = point1.y + (point2.y - point1.y) * ratio
+    return Point(x, y)
+
+
 class Circle:
     def __init__(self, center: Point, radius):
         self.center = center
