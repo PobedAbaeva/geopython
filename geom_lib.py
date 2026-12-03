@@ -22,6 +22,10 @@ class Point:
     def distance_to_line(self, line):
         return abs(line.a * self.x + line.b * self.y - line.c) / math.hypot(line.a, line.b)
 
+    def get_axial_symmetry(self, line):
+        projection = self.get_projection(line)
+        return self.get_central_symmetry(projection)
+
     def __eq__(self, point):
         if not isinstance(point, Point):
             return NotImplemented
@@ -80,6 +84,18 @@ class Line:
 
     def get_central_symmetry(self, point: Point):
         return Line(self.a, self.b, 2 * self.a * point.x + 2 * self.b * point.y - self.c)
+
+    def get_axial_symmetry(self, axis):
+        if abs(self.b) > EPS:
+            point1 = Point(0, self.c / self.b)
+            point2 = Point(1, (self.c - self.a) / self.b)
+        else:
+            point1 = Point(self.c / self.a, 0)
+            point2 = Point(self.c / self.a, 1)
+        new_point1 = point1.get_axial_symmetry(axis)
+        new_point2 = point2.get_axial_symmetry(axis)
+
+        return get_line(new_point1, new_point2)
 
     def __eq__(self, other):
         if (math.isclose(self.a, 0, abs_tol=EPS) and math.isclose(self.b, 0, abs_tol=EPS)) or \
@@ -149,6 +165,9 @@ class Segment:
 
     def get_central_symmetry(self, point):
         return Segment(self.point1.get_central_symmetry(point), self.point2.get_central_symmetry(point))
+
+    def get_axial_symmetry(self, line):
+        return Segment(self.point1.get_axial_symmetry(line), self.point2.get_axial_symmetry(line))
 
     def __eq__(self, other):
         return math.isclose(self.get_square_length(), other.get_square_length(), rel_tol=EPS)
@@ -224,6 +243,9 @@ class Circle:
     def get_central_symmetry(self, point):
         return Circle(self.center.get_central_symmetry(point), self.radius)
 
+    def get_axial_symmetry(self, line):
+        return Circle(self.center.get_axial_symmetry(line), self.radius)
+
     def __eq__(self, other):
         return self.radius == other.radius
 
@@ -287,6 +309,10 @@ class Polygon:
 
     def get_central_symmetry(self, point):
         new_points = [p.get_central_symmetry(point) for p in self.points]
+        return Polygon(*new_points)
+
+    def get_axial_symmetry(self, line):
+        new_points = [p.get_axial_symmetry(line) for p in self.points]
         return Polygon(*new_points)
 
     def __repr__(self):
