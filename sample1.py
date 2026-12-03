@@ -5,7 +5,7 @@ from geom_lib import *
 A = Point(0, 0)
 B = Point(4, 0)
 C = Point(0, 3)
-triangle = Triangle(A, B, C)
+triangle = Triangle([A, B, C])
 
 # Можем узнать некоторые величины:
 print(f"Длины сторон треугольника: {triangle.get_lengths()}")

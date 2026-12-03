@@ -76,10 +76,16 @@ class Line:
     def parallel(self, point):
         return Line(self.a, self.b, self.a * point.x + self.b * point.y)
 
+    def get_central_symmetry(self, point: Point):
+        return Line(self.a, self.b, 2 * self.a * point.x + 2 * self.b * point.y - self.c)
+
     def __eq__(self, other):
-        if (self.a == 0 and self.b == 0) or (other.a == 0 and other.b == 0):
-            return self.a == other.a and self.b == other.b and self.c == other.c
-        return (self.a * other.b == self.b * other.a and self.a * other.c == self.c * other.a and self.b * other.c == self.c * other.b)
+        if (math.isclose(self.a, 0, abs_tol=EPS) and math.isclose(self.b, 0, abs_tol=EPS)) or \
+           (math.isclose(other.a, 0, abs_tol=EPS) and math.isclose(other.b, 0, abs_tol=EPS)):
+            return math.isclose(self.a, other.a, abs_tol=EPS) and math.isclose(self.b, other.b, abs_tol=EPS) and math.isclose(self.c, other.c, abs_tol=EPS)
+        return (math.isclose(self.a * other.b, self.b * other.a, abs_tol=EPS) and
+                math.isclose(self.a * other.c, self.c * other.a, abs_tol=EPS) and
+                math.isclose(self.b * other.c, self.c * other.b, abs_tol=EPS))
 
     def __ne__(self, other):
         return not self == other
@@ -93,7 +99,7 @@ def get_line(point1: Point, point2: Point) -> Line:
 
 
 def is_parallel(line1: Line, line2: Line):
-    return line1.a * line2.b == line1.b * line2.a
+    return math.isclose(line1.a * line2.b, line1.b * line2.a, abs_tol=EPS)
 
 
 def intersection(line1: Line, line2: Line):
@@ -287,6 +293,8 @@ class Polygon:
 
 class Triangle(Polygon):
     def __init__(self, *points):
+        if len(points) == 1 and isinstance(points[0], (list, tuple)):
+            points = points[0]
         super().__init__(*points)
         self.point1 = self.points[0]
         self.point2 = self.points[1]
