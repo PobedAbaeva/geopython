@@ -35,7 +35,9 @@ class Point:
 
 
 def is_colinear(point1: Point, point2: Point, point3: Point):
-    return ((point2.x - point1.x) * (point3.y - point1.y) == (point3.x - point1.x) * (point2.y - point1.y))
+    return math.isclose((point2.x - point1.x) * (point3.y - point1.y), 
+                        (point3.x - point1.x) * (point2.y - point1.y), 
+                        abs_tol=EPS)
 
 
 def distance(point1: Point, point2: Point):
@@ -71,7 +73,7 @@ class Line:
         n1, n2 = math.hypot(self.a, self.b), math.hypot(other.a, other.b)
         cos_a = (self.a * other.a + self.b * other.b) / (n1 * n2)
         cos_a = max(-1.0, min(1.0, cos_a))
-        return math.acos(abs(cos_a))
+        return safe_acos(abs(cos_a))
 
     def parallel(self, point):
         return Line(self.a, self.b, self.a * point.x + self.b * point.y)
