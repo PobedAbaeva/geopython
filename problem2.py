@@ -22,13 +22,13 @@ print(f"1. Расстояние от M до K: {round(length_MK, 4)}")
 quad = Polygon(triangle.point1, triangle.point2, K, M)
 print(f"2. Площадь четырехугольника ABKM: {round(quad.get_area(), 4)}")
 
-# 3. Высота из A до BC
+# 3) Высота из A до BC
 # Метод get_heights() возвращает список высот [из A, из B, из C]
 # Высота из A — это первая в списке
 height_A = triangle.get_heights()[0].get_length()
 print(f"3. Высота из A до BC: {round(height_A, 4)}")
 
-# 4. Радиус описанной окружности треугольника MKC
+# 4) Радиус описанной окружности треугольника MKC
 # Создаем новый треугольник из точек M, K, C
 triangle_MKC = Triangle([M, K, triangle.point3])
 R_MKC = triangle_MKC.get_circumscribed_radius()
