@@ -139,6 +139,9 @@ class Segment:
     def projection_of(self, point):
         return self.line.projection_of_point(point)
 
+    def get_central_symmetry(self, point):
+        return Segment(self.point1.get_central_symmetry(point), self.point2.get_central_symmetry(point))
+
     def __eq__(self, other):
         return math.isclose(self.get_square_length(), other.get_square_length(), rel_tol=EPS)
 
@@ -210,6 +213,9 @@ class Circle:
         dy = h * (other.center.x - self.center.x) / d
         return [Point(x0 + dx, y0 - dy), Point(x0 - dx, y0 + dy)]
 
+    def get_central_symmetry(self, point):
+        return Circle(self.center.get_central_symmetry(point), self.radius)
+
     def __eq__(self, other):
         return self.radius == other.radius
 
@@ -271,12 +277,16 @@ class Polygon:
                         sum(p.y for p in self.points) / n)
         return Point(cx / (3 * area2), cy / (3 * area2))
 
+    def get_central_symmetry(self, point):
+        new_points = [p.get_central_symmetry(point) for p in self.points]
+        return Polygon(*new_points)
+
     def __repr__(self):
         return f"Polygon({self.points})"
 
 
 class Triangle(Polygon):
-    def __init__(self, points):
+    def __init__(self, *points):
         super().__init__(*points)
         self.point1 = self.points[0]
         self.point2 = self.points[1]
@@ -377,7 +387,7 @@ class Triangle(Polygon):
         return Circle(self.get_inscribed_centre(), self.get_inscribed_radius())
 
     def get_euler_circle(self):
-        med_triangle = Triangle(self.get_middles())
+        med_triangle = Triangle(*self.get_middles())
         return med_triangle.get_circumscribed_circle()
 
     def get_euler_line(self):
